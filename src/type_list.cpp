@@ -73,20 +73,28 @@ static_assert(same_list<
               hp::type_list<>>);
 
 static_assert(same_list<
+              hp::type_list<int, char, float, double>::filter<std::is_integral>,
+              hp::type_list<int, char>>);
+
+static_assert(same_list<
+              hp::type_list<int, char, float, double>::filter<std::is_floating_point>,
+              hp::type_list<float, double>>);
+
+static_assert(same_list<
+              hp::type_list<int, char>::filter<std::is_floating_point>,
+              hp::type_list<>>);
+
+static_assert(same_list<
+              hp::type_list<>::filter<std::is_integral>,
+              hp::type_list<>>);
+
+static_assert(same_list<
               hp::type_list<int, char, float, double>::filter<IsIntegral::apply>,
               hp::type_list<int, char>>);
 
 static_assert(same_list<
               hp::type_list<int, char, float, double>::filter<IsFloatingPoint::apply>,
               hp::type_list<float, double>>);
-
-static_assert(same_list<
-              hp::type_list<int, char>::filter<IsFloatingPoint::apply>,
-              hp::type_list<>>);
-
-static_assert(same_list<
-              hp::type_list<>::filter<IsIntegral::apply>,
-              hp::type_list<>>);
 
 static_assert(same_list<mixed::erase<int>, hp::type_list<char, float, double>>);
 static_assert(same_list<mixed::erase<char>, hp::type_list<int, float, int, double>>);
@@ -101,8 +109,24 @@ static_assert(!empty_list::contains<int>);
 
 static_assert(hp::type_list<int, char, int, long>::count<int> == 2);
 static_assert(hp::type_list<int, char, long>::count<int> == 1);
-static_assert(hp::type_list<char, long>::count_if<int> == 0);
 static_assert(hp::type_list<int, int, int>::count<int> == 3);
+
+static_assert(hp::type_list<int, char, float>::count_if<std::is_integral> == 2);
+static_assert(hp::type_list<int, char, float>::count_if<std::is_floating_point> == 1);
+static_assert(hp::type_list<char, long>::count_if<std::is_floating_point> == 0);
+static_assert(hp::type_list<>::count_if<std::is_integral> == 0);
+static_assert(hp::type_list<int, int, int>::count_if<std::is_integral> == 3);
+static_assert(hp::type_list<int, char, float>::count_if<IsIntegral::apply> == 2);
+
+static_assert(hp::type_list<int, char, long>::all_of<std::is_integral>);
+static_assert(!hp::type_list<int, char, float>::all_of<std::is_integral>);
+static_assert(hp::type_list<>::all_of<std::is_integral>);
+static_assert(hp::type_list<int, char>::all_of<IsIntegral::apply>);
+
+static_assert(hp::type_list<int, char, float>::any_of<std::is_floating_point>);
+static_assert(!hp::type_list<int, char, long>::any_of<std::is_floating_point>);
+static_assert(!hp::type_list<>::any_of<std::is_integral>);
+static_assert(hp::type_list<int, char, float>::any_of<IsFloatingPoint::apply>);
 
 static_assert(hp::type_list<int, char, int>::indexOf<int> == 0);
 static_assert(hp::type_list<char, int, char>::indexOf<int> == 1);
@@ -143,7 +167,6 @@ static_assert(same_list<hp::repeat<char, 2>, hp::type_list<char, char>>);
 static_assert(same_list<hp::repeat<std::pair<int, char>, 2>, hp::type_list<std::pair<int, char>, std::pair<int, char>>>);
 
 static_assert(same_list<hp::replace<0, float, hp::type_list<int, char, long>>, hp::type_list<float, char, long>>);
-
 static_assert(same_list<hp::replace<1, float, hp::type_list<int, char, long>>, hp::type_list<int, float, long>>);
 static_assert(same_list<hp::replace<2, float, hp::type_list<int, char, long>>, hp::type_list<int, char, float>>);
 static_assert(same_list<hp::replace<5, int, hp::type_list<char, char, char, char, char, float, char>>, hp::type_list<char, char, char, char, char, int, char>>);
@@ -154,8 +177,11 @@ int main() {
     std::cout << "size of ints = " << ints::size << '\n'
               << "mixed::erase<int> size = " << mixed::erase<int>::size << '\n'
               << "ints filtered to integrals size = "
-              << hp::type_list<int, float, char, double>::filter<IsIntegral::apply>::size
+              << hp::type_list<int, float, char, double>::filter<std::is_integral>::size
               << '\n';
+
+    hp::type_list<int, char, float>::for_each([](auto) {});
+    hp::type_list<>::for_each([](auto) {});
 
     return 0;
 }

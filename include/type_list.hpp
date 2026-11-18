@@ -278,6 +278,12 @@ namespace hp {
         static constexpr std::size_t size = sizeof...(Ts);
         static constexpr bool empty = (sizeof...(Ts) == 0);
 
+        template <template <typename> typename Pred>
+        static constexpr bool all_of = (Pred<Ts>::value && ...);
+
+        template <template <typename> typename Pred>
+        static constexpr bool any_of = (Pred<Ts>::value || ...);
+
         template <typename U>
         static constexpr bool contains = (std::is_same_v<U, Ts> || ...);
 
@@ -298,24 +304,15 @@ namespace hp {
             return i;
         }());
 
-        template <typename Pred>
+        template <template <typename> typename Pred>
         static constexpr std::size_t count_if = ([]() -> std::size_t {
             std::size_t i = 0;
-            (((Pred(Ts{})) && ...) ? ++i : 0);
+            ((Pred<Ts>::value ? ++i : 0), ...);
             return i;
         }());
+        ;
 
         template <typename Predicate>
-        constexpr bool all_of() {
-            return (Predicate(Ts{}) && ...);
-        }
-
-        template <typename Predicate>
-        constexpr bool any_of() {
-            return (Predicate(Ts{}) || ...);
-        }
-
-        template <typename T, typename Predicate>
         static void for_each(Predicate &&func) {
             (func(Ts{}), ...);
         }
