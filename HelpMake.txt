@@ -1,0 +1,14 @@
+InputFiles {
+    src/*.cpp
+}
+
+Includes {
+    include
+}
+
+Flags {
+    clang: -Weverything
+    -Wall
+    -Wextra
+    -Werror
+}

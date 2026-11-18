@@ -1,0 +1,7 @@
+[
+  {
+    "directory": "C:/Github/projects/type_list",
+    "command": "g++ -fdiagnostics-color=always -xc++ -std=c++26  -Iinclude -Wall -Wextra -Werror -c src/type_list.cpp -o build/HelpMake/gxx/obj/type_list.o -MMD",
+    "file": "src/type_list.cpp"
+  }
+]
